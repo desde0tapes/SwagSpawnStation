@@ -6,4 +6,4 @@ AssetBundle spawner for BRC character gameplay
 
 It's exactly like SwagSpawn but exclusively has MapStation scripts to achieve more than visual effects: Grinds, Ambient Triggers, SyncVideo objects, Player Hitboxes (collides with game) and Teleports!
 
-[Download the SwagSpawn FX Bundle here!](https://gamebanana.com/mods/671550)
+[Download the Example FX Bundle here!](https://gamebanana.com/mods/671550)
