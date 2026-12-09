@@ -893,8 +893,13 @@ namespace SwagSpawnStation
 
             GameObject puppet = Instantiate(prefab);
             puppet.name = dropped ? $"{prefab.name}_ObjectSpawner_Dropped" : $"{prefab.name}_ObjectSpawner_StationPuppet";
-            puppet.transform.position = playerVisual.position;
-            puppet.transform.rotation = playerVisual.rotation;
+
+            // Apply Object Spawner offsets to the root so non-bone assets (like domes/props) move too.
+            // Matched bones are placed in world space afterwards, avoiding double offsets.
+            GetCategorySettings(EffectCategory.ObjectSpawner, out Vector3 posOffset, out Quaternion rotOffset, out bool useBoneRot, out _);
+            Quaternion baseRotation = useBoneRot ? playerVisual.rotation : Quaternion.Euler(0, playerVisual.eulerAngles.y, 0);
+            puppet.transform.position = playerVisual.position + (baseRotation * posOffset);
+            puppet.transform.rotation = baseRotation * rotOffset;
             puppet.transform.localScale = Vector3.one;
 
             InjectGrinds(puppet);
@@ -923,6 +928,7 @@ namespace SwagSpawnStation
                 _puppetCategoryMap[puppet] = EffectCategory.ObjectSpawner;
                 _puppetStateCache[puppet] = false;
             }
+
             int hitboxCount = 0;
             foreach (var col in puppet.GetComponentsInChildren<Collider>(true))
             {
@@ -939,7 +945,8 @@ namespace SwagSpawnStation
             {
                 if (!dropped)
                 {
-                    puppet.transform.SetParent(playerVisual, false);
+                    // 'true' preserves world position/rotation; 'false' would treat current values as local to playerVisual.
+                    puppet.transform.SetParent(playerVisual, true);
                     _stationaryPuppets[puppet] = new TransformData(puppet.transform.position, puppet.transform.rotation);
                     Logger.LogInfo($"[Hitbox Bridge] Registered {hitboxCount} custom hitboxes on '{prefab.name}'. Parented to Player.");
                 }
